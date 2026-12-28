@@ -15,6 +15,7 @@
     --text-muted: #64748b;
     --border-color: #bfdbfe;
     --danger: #dc2626;
+    --success: #16a34a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body {
@@ -81,7 +82,7 @@
     border-radius: 8px;
     cursor: pointer;
   }
-  .freq-toggle input { width: 16px; height: 16px; }
+  .freq-checkbox { width: 16px; height: 16px; }
 
   .grid-table {
     border: 2px solid #94a3b8;
@@ -115,7 +116,7 @@
     border-right: 1px solid #cbd5e1;
   }
   .cell-input { border-right: 1px solid #cbd5e1; height: 100%; }
-  .cell-input input {
+  .num-input {
     width: 100%;
     height: 42px;
     border: none;
@@ -127,7 +128,7 @@
     text-align: right;
     outline: none;
   }
-  .cell-input input:focus { background: #dbeafe; }
+  .num-input:focus { background: #dbeafe; }
   .btn-del {
     background: transparent;
     border: none;
@@ -239,7 +240,6 @@
     gap: 6px;
     margin-bottom: 4px;
   }
-  /* Định dạng phân số tử trên mẫu */
   .frac {
     display: inline-flex;
     flex-direction: column;
@@ -273,7 +273,7 @@
     <div class="card-header">
       <span class="card-title">📋 Bảng nhập số liệu mẫu</span>
       <label class="freq-toggle">
-        <input type="checkbox" id="toggleFreq" checked>
+        <input type="checkbox" id="toggleFreq" class="freq-checkbox" checked>
         <span>Cột tần số (nᵢ)</span>
       </label>
     </div>
@@ -312,13 +312,32 @@ document.addEventListener("DOMContentLoaded", function() {
   const tableHead = document.getElementById("tableHead");
   const resultsGrid = document.getElementById("resultsGrid");
 
-  const fracMean = '<span class="frac"><span class="frac-num">n₁x₁ + n₂x₂ + ... + nₖxₖ</span><span class="frac-den">n</span></span>';
-  const fracVar = '<span class="frac"><span class="frac-num">n₁(x₁ - <span class="overline">x</span>)² + n₂(x₂ - <span class="overline">x</span>)² + ... + nₖ(xₖ - <span class="overline">x</span>)²</span><span class="frac-den">n</span></span>';
+  function makeFrac(numText, denText) {
+    const wrap = document.createElement("span");
+    wrap.className = "frac";
+    const top = document.createElement("span");
+    top.className = "frac-num";
+    top.textContent = numText;
+    const bot = document.createElement("span");
+    bot.className = "frac-den";
+    bot.textContent = denText;
+    wrap.appendChild(top);
+    wrap.appendChild(bot);
+    return wrap;
+  }
 
-  const cards = Array.of(
-    { id: "n", title: "Cỡ mẫu", sym: "n", math: "n = n₁ + n₂ + ... + nₖ", desc: "Tổng số các giá trị quan sát được trong mẫu." },
-    { id: "mean", title: "Số trung bình", sym: "<span class='overline'>x</span>", math: "<span class='overline'>x</span> = " + fracMean, desc: "Tổng các tích giá trị với tần số chia cho cỡ mẫu n." },
-    { id: "mode", title: "Mốt", sym: "M₀", math: "M₀ = giá trị có tần số lớn nhất", desc: "Giá trị xuất hiện nhiều lần nhất trong mẫu số liệu." },
-    { id: "quartiles", title: "Tứ phân vị & Trung vị", sym: "Q₁, Q₂, Q₃", math: "Q₂ = Mₑ (Trung vị của mẫu)", desc: "Q₁ là trung vị nửa dưới, Q₃ là trung vị nửa trên (bỏ Q₂ nếu n lẻ)." },
-    { id: "variance", title: "Phương sai", sym: "s²", math: "s² = " + fracVar, desc: "Trung bình cộng bình phương độ lệch so với số trung bình (SGK CTST)." },
-    { id: "std", title: "Độ lệch chuẩn", sym: "s", math: "s = √s²", desc: "Căn bậc hai số học của phương sai." },
+  function makeOverlineX() {
+    const sp = document.createElement("span");
+    sp.className = "overline";
+    sp.textContent = "x";
+    return sp;
+  }
+
+  const cardDefs = Array.of(
+    { id: "n", title: "Cỡ mẫu", sym: "n", desc: "Tổng số các giá trị quan sát được trong mẫu." },
+    { id: "mean", title: "Số trung bình", sym: "x̄", desc: "Tổng các tích giá trị với tần số chia cho cỡ mẫu n." },
+    { id: "mode", title: "Mốt", sym: "M₀", desc: "Giá trị xuất hiện nhiều lần nhất trong mẫu số liệu." },
+    { id: "quartiles", title: "Tứ phân vị & Trung vị", sym: "Q₁, Q₂, Q₃", desc: "Q₁ là trung vị nửa dưới, Q₃ là trung vị nửa trên (bỏ Q₂ nếu n lẻ)." },
+    { id: "variance", title: "Phương sai", sym: "s²", desc: "Trung bình cộng bình phương độ lệch so với số trung bình (SGK CTST)." },
+    { id: "std", title: "Độ lệch chuẩn", sym: "s", desc: "Căn bậc hai số học của phương sai." },
+    { id: "range", title: "Khoảng biến thiên", sym: "R", desc: "Hiệu giữa giá trị lớn nhất và giá trị nhỏ nhất." },

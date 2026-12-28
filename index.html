@@ -3,18 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phần Mềm Thống Kê Toán 10 - Chân Trời Sáng Tạo</title>
+    <title>Thống Kê Toán 10 (Giao Diện Casio) - Chân Trời Sáng Tạo</title>
     <style>
         :root {
-            --primary: #1d4ed8;       /* Xanh dương đậm */
-            --primary-light: #3b82f6; /* Xanh dương vừa */
-            --bg-blue: #eff6ff;       /* Xanh dương nền nhạt */
+            --primary: #1d4ed8;
+            --primary-dark: #1e3a8a;
+            --primary-light: #3b82f6;
+            --bg-blue: #eff6ff;
             --card-bg: #ffffff;
-            --text-dark: #1e293b;
+            --text-dark: #0f172a;
             --text-muted: #64748b;
             --border-color: #bfdbfe;
-            --accent: #0284c7;
+            --casio-screen: #e2e8f0;
             --danger: #dc2626;
+            --success: #16a34a;
         }
 
         * {
@@ -26,14 +28,13 @@
 
         body {
             background-color: var(--bg-blue);
-            /* Họa tiết ô ly vở học toán */
             background-image: 
                 linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
             background-size: 24px 24px;
             color: var(--text-dark);
-            line-height: 1.6;
-            padding: 20px 15px;
+            line-height: 1.5;
+            padding: 16px 12px;
         }
 
         .container {
@@ -41,15 +42,14 @@
             margin: 0 auto;
         }
 
-        /* Header */
         header {
-            background: linear-gradient(135deg, var(--primary), var(--accent));
+            background: linear-gradient(135deg, var(--primary), #0284c7);
             color: white;
-            padding: 25px 20px;
+            padding: 20px;
             border-radius: 16px;
             text-align: center;
-            box-shadow: 0 10px 25px -5px rgba(29, 78, 216, 0.3);
-            margin-bottom: 24px;
+            box-shadow: 0 8px 20px -4px rgba(29, 78, 216, 0.3);
+            margin-bottom: 20px;
             position: relative;
             overflow: hidden;
         }
@@ -57,103 +57,196 @@
         header::after {
             content: "∑  x̄  s²  Q₁  Q₂  Q₃  ΔQ  M₀";
             position: absolute;
-            bottom: -10px;
-            right: 15px;
-            font-size: 2.2rem;
-            opacity: 0.12;
+            bottom: -8px;
+            right: 12px;
+            font-size: 2rem;
+            opacity: 0.14;
             font-weight: bold;
-            letter-spacing: 8px;
+            letter-spacing: 6px;
             pointer-events: none;
         }
 
         header h1 {
-            font-size: 1.6rem;
-            margin-bottom: 6px;
-            letter-spacing: 0.5px;
+            font-size: 1.45rem;
+            margin-bottom: 4px;
         }
 
         header p {
-            font-size: 0.95rem;
-            opacity: 0.9;
+            font-size: 0.9rem;
+            opacity: 0.92;
         }
 
-        /* Khu vực nhập liệu */
-        .input-card {
+        /* Khung nhập liệu kiểu Casio */
+        .casio-card {
             background: var(--card-bg);
-            padding: 22px;
+            border: 2px solid var(--primary-light);
             border-radius: 16px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            margin-bottom: 24px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.08);
+            margin-bottom: 20px;
         }
 
-        .input-card label {
-            display: block;
-            font-weight: 600;
-            color: var(--primary);
-            margin-bottom: 8px;
-            font-size: 1.05rem;
-        }
-
-        .hint {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 12px;
-        }
-
-        textarea {
-            width: 100%;
-            height: 90px;
-            padding: 12px 15px;
-            border: 2px solid var(--border-color);
-            border-radius: 10px;
-            font-size: 1.05rem;
-            resize: vertical;
-            transition: border-color 0.2s;
-            outline: none;
-        }
-
-        textarea:focus {
-            border-color: var(--primary);
-        }
-
-        .btn-group {
+        .casio-header {
             display: flex;
-            gap: 12px;
-            margin-top: 15px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
             flex-wrap: wrap;
+            gap: 8px;
         }
 
-        button {
-            padding: 12px 22px;
-            border: none;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
+        .casio-title {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 1.05rem;
             display: flex;
             align-items: center;
             gap: 6px;
+        }
+
+        .freq-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--bg-blue);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .freq-toggle input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* Bảng nhập liệu màn hình Casio */
+        .table-wrapper {
+            max-height: 320px;
+            overflow-y: auto;
+            border: 2px solid #94a3b8;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        table.casio-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        table.casio-table th {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 10px 8px;
+            font-size: 0.95rem;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        table.casio-table td {
+            border-bottom: 1px solid #cbd5e1;
+            border-right: 1px solid #cbd5e1;
+            padding: 4px;
+        }
+
+        table.casio-table td.row-num {
+            background: #e2e8f0;
+            color: #475569;
+            font-weight: 700;
+            width: 48px;
+            font-size: 0.9rem;
+        }
+
+        table.casio-table input[type="number"] {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 8px 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-align: right;
+            outline: none;
+        }
+
+        table.casio-table input[type="number"]:focus {
+            background: #dbeafe;
+            border-radius: 4px;
+        }
+
+        .btn-del-row {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 1rem;
+        }
+
+        .btn-del-row:hover {
+            color: var(--danger);
+        }
+
+        .hint {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Nhóm nút bấm */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-add {
+            background: #e0f2fe;
+            color: #0369a1;
+            flex: 1;
+        }
+
+        .btn-add:hover {
+            background: #bae6fd;
         }
 
         .btn-calc {
             background: var(--primary);
             color: white;
             flex: 2;
-            justify-content: center;
+            font-size: 1.02rem;
+            box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
         }
 
         .btn-calc:hover {
-            background: #1e40af;
-            transform: translateY(-1px);
+            background: var(--primary-dark);
         }
 
         .btn-sample {
             background: #dbeafe;
             color: var(--primary);
-            flex: 1;
-            justify-content: center;
         }
 
         .btn-sample:hover {
@@ -170,31 +263,43 @@
             color: var(--text-dark);
         }
 
-        /* Dãy đã sắp xếp */
-        .sorted-box {
-            background: #f8fafc;
-            border-left: 4px solid var(--primary);
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 0.95rem;
+        /* Thông báo lỗi & Dãy đã sắp xếp */
+        .error-msg {
+            color: var(--danger);
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 16px;
             display: none;
+            font-weight: 600;
+        }
+
+        .sorted-box {
+            background: #ffffff;
+            border-left: 5px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            display: none;
+            word-break: break-word;
         }
 
         /* Lưới kết quả */
         .results-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-            gap: 16px;
             display: none;
+            grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+            gap: 14px;
         }
 
         .stat-card {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 14px;
-            padding: 18px;
-            box-shadow: 0 2px 8px rgba(30, 58, 138, 0.04);
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(30, 58, 138, 0.05);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -204,9 +309,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             border-bottom: 1px dashed var(--border-color);
-            padding-bottom: 8px;
+            padding-bottom: 6px;
         }
 
         .stat-title {
@@ -219,30 +324,24 @@
             background: var(--bg-blue);
             color: var(--primary);
             font-weight: 700;
-            padding: 3px 10px;
+            padding: 2px 10px;
             border-radius: 6px;
             font-family: "Times New Roman", Times, serif;
             font-size: 1.15rem;
         }
 
         .stat-value {
-            font-size: 1.45rem;
+            font-size: 1.4rem;
             font-weight: 700;
             color: var(--text-dark);
-            margin: 8px 0;
-            word-break: break-word;
-        }
-
-        .stat-value.outlier {
-            color: var(--danger);
-            font-size: 1.15rem;
+            margin: 6px 0;
         }
 
         .formula-box {
             background: #f1f5f9;
-            padding: 10px 12px;
+            padding: 9px 11px;
             border-radius: 8px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: #334155;
             margin-top: 8px;
         }
@@ -253,28 +352,16 @@
             font-weight: 600;
             color: #0f172a;
             display: block;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
         }
 
-        /* Kí hiệu gạch ngang trên đầu chữ x */
         .overline {
             text-decoration: overline;
         }
 
-        .error-msg {
-            color: var(--danger);
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            padding: 12px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            display: none;
-            font-weight: 500;
-        }
-
         footer {
             text-align: center;
-            margin-top: 35px;
+            margin-top: 30px;
             font-size: 0.85rem;
             color: var(--text-muted);
         }
@@ -284,63 +371,11 @@
 
 <div class="container">
     <header>
-        <h1>📊 THỐNG KÊ MẪU SỐ LIỆU</h1>
-        <p>Chương trình Toán 10 — Sách Chân Trời Sáng Tạo (Tập 1)</p>
+        <h1>📊 THỐNG KÊ MẪU SỐ LIỆU (CASIO MODE)</h1>
+        <p>Toán 10 — Sách Chân Trời Sáng Tạo (Tập 1)</p>
     </header>
 
-    <div class="input-card">
-        <label for="dataInput">Nhập mẫu số liệu (x₁, x₂, ..., xₙ):</label>
-        <p class="hint">Ngăn cách các số bằng dấu phẩy (,), dấu chấm phẩy (;) hoặc khoảng trắng. Dùng dấu chấm (.) cho số thập phân.</p>
-        <textarea id="dataInput" placeholder="Ví dụ: 5, 7, 8, 6, 9, 10, 7, 8, 25"></textarea>
-        
-        <div class="btn-group">
-            <button class="btn-calc" onclick="calculateStats()">🧮 Tính toán số liệu</button>
-            <button class="btn-sample" onclick="loadSample()">📝 Dữ liệu mẫu</button>
-            <button class="btn-clear" onclick="clearData()">🗑️ Xóa</button>
-        </div>
-    </div>
-
-    <div id="errorBox" class="error-msg"></div>
-
-    <div id="sortedBox" class="sorted-box"></div>
-
-    <div id="resultsGrid" class="results-grid">
-        <!-- 1. Cỡ mẫu -->
-        <div class="stat-card">
-            <div>
-                <div class="stat-header">
-                    <span class="stat-title">Cỡ mẫu</span>
-                    <span class="stat-symbol">n</span>
-                </div>
-                <div class="stat-value" id="val-n">-</div>
-            </div>
-            <div class="formula-box">
-                <span class="formula-math">n = số lượng phần tử của mẫu</span>
-                Tổng số các giá trị quan sát được trong mẫu số liệu.
-            </div>
-        </div>
-
-        <!-- 2. Số trung bình -->
-        <div class="stat-card">
-            <div>
-                <div class="stat-header">
-                    <span class="stat-title">Số trung bình</span>
-                    <span class="stat-symbol"><span class="overline">x</span></span>
-                </div>
-                <div class="stat-value" id="val-mean">-</div>
-            </div>
-            <div class="formula-box">
-                <span class="formula-math"><span class="overline">x</span> = (x₁ + x₂ + ... + xₙ) / n</span>
-                Tổng tất cả các giá trị chia cho cỡ mẫu n.
-            </div>
-        </div>
-
-        <!-- 3. Mốt -->
-        <div class="stat-card">
-            <div>
-                <div class="stat-header">
-                    <span class="stat-title">Mốt</span>
-                    <span class="stat-symbol">M₀</span>
-                </div>
-                <div class="stat-value" id="val-mode">-</div>
-            </div>
+    <div class="casio-card">
+        <div class="casio-header">
+            <span class="casio-title">🖩 Bảng nhập số liệu (1-Variable)</span>
+            <label class="freq-toggle">

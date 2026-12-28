@@ -1,1 +1,346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phần Mềm Thống Kê Toán 10 - Chân Trời Sáng Tạo</title>
+    <style>
+        :root {
+            --primary: #1d4ed8;       /* Xanh dương đậm */
+            --primary-light: #3b82f6; /* Xanh dương vừa */
+            --bg-blue: #eff6ff;       /* Xanh dương nền nhạt */
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #bfdbfe;
+            --accent: #0284c7;
+            --danger: #dc2626;
+        }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-blue);
+            /* Họa tiết ô ly vở học toán */
+            background-image: 
+                linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 20px 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 25px 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(29, 78, 216, 0.3);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: "∑  x̄  s²  Q₁  Q₂  Q₃  ΔQ  M₀";
+            position: absolute;
+            bottom: -10px;
+            right: 15px;
+            font-size: 2.2rem;
+            opacity: 0.12;
+            font-weight: bold;
+            letter-spacing: 8px;
+            pointer-events: none;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* Khu vực nhập liệu */
+        .input-card {
+            background: var(--card-bg);
+            padding: 22px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .input-card label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 90px;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1.05rem;
+            resize: vertical;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-calc {
+            background: var(--primary);
+            color: white;
+            flex: 2;
+            justify-content: center;
+        }
+
+        .btn-calc:hover {
+            background: #1e40af;
+            transform: translateY(-1px);
+        }
+
+        .btn-sample {
+            background: #dbeafe;
+            color: var(--primary);
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-sample:hover {
+            background: #bfdbfe;
+        }
+
+        .btn-clear {
+            background: #f1f5f9;
+            color: var(--text-muted);
+        }
+
+        .btn-clear:hover {
+            background: #e2e8f0;
+            color: var(--text-dark);
+        }
+
+        /* Dãy đã sắp xếp */
+        .sorted-box {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        /* Lưới kết quả */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 16px;
+            display: none;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 2px 8px rgba(30, 58, 138, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .stat-title {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .stat-symbol {
+            background: var(--bg-blue);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 1.15rem;
+        }
+
+        .stat-value {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 8px 0;
+            word-break: break-word;
+        }
+
+        .stat-value.outlier {
+            color: var(--danger);
+            font-size: 1.15rem;
+        }
+
+        .formula-box {
+            background: #f1f5f9;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #334155;
+            margin-top: 8px;
+        }
+
+        .formula-math {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #0f172a;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        /* Kí hiệu gạch ngang trên đầu chữ x */
+        .overline {
+            text-decoration: overline;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>📊 THỐNG KÊ MẪU SỐ LIỆU</h1>
+        <p>Chương trình Toán 10 — Sách Chân Trời Sáng Tạo (Tập 1)</p>
+    </header>
+
+    <div class="input-card">
+        <label for="dataInput">Nhập mẫu số liệu (x₁, x₂, ..., xₙ):</label>
+        <p class="hint">Ngăn cách các số bằng dấu phẩy (,), dấu chấm phẩy (;) hoặc khoảng trắng. Dùng dấu chấm (.) cho số thập phân.</p>
+        <textarea id="dataInput" placeholder="Ví dụ: 5, 7, 8, 6, 9, 10, 7, 8, 25"></textarea>
+        
+        <div class="btn-group">
+            <button class="btn-calc" onclick="calculateStats()">🧮 Tính toán số liệu</button>
+            <button class="btn-sample" onclick="loadSample()">📝 Dữ liệu mẫu</button>
+            <button class="btn-clear" onclick="clearData()">🗑️ Xóa</button>
+        </div>
+    </div>
+
+    <div id="errorBox" class="error-msg"></div>
+
+    <div id="sortedBox" class="sorted-box"></div>
+
+    <div id="resultsGrid" class="results-grid">
+        <!-- 1. Cỡ mẫu -->
+        <div class="stat-card">
+            <div>
+                <div class="stat-header">
+                    <span class="stat-title">Cỡ mẫu</span>
+                    <span class="stat-symbol">n</span>
+                </div>
+                <div class="stat-value" id="val-n">-</div>
+            </div>
+            <div class="formula-box">
+                <span class="formula-math">n = số lượng phần tử của mẫu</span>
+                Tổng số các giá trị quan sát được trong mẫu số liệu.
+            </div>
+        </div>
+
+        <!-- 2. Số trung bình -->
+        <div class="stat-card">
+            <div>
+                <div class="stat-header">
+                    <span class="stat-title">Số trung bình</span>
+                    <span class="stat-symbol"><span class="overline">x</span></span>
+                </div>
+                <div class="stat-value" id="val-mean">-</div>
+            </div>
+            <div class="formula-box">
+                <span class="formula-math"><span class="overline">x</span> = (x₁ + x₂ + ... + xₙ) / n</span>
+                Tổng tất cả các giá trị chia cho cỡ mẫu n.
+            </div>
+        </div>
+
+        <!-- 3. Mốt -->
+        <div class="stat-card">
+            <div>
+                <div class="stat-header">
+                    <span class="stat-title">Mốt</span>
+                    <span class="stat-symbol">M₀</span>
+                </div>
+                <div class="stat-value" id="val-mode">-</div>
+            </div>

@@ -15,7 +15,6 @@
     --text-muted: #64748b;
     --border-color: #bfdbfe;
     --danger: #dc2626;
-    --success: #16a34a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body {
@@ -84,7 +83,6 @@
   }
   .freq-toggle input { width: 16px; height: 16px; }
 
-  /* Bảng nhập liệu bằng CSS Grid */
   .grid-table {
     border: 2px solid #94a3b8;
     border-radius: 10px;
@@ -97,9 +95,7 @@
     border-bottom: 1px solid #cbd5e1;
     align-items: center;
   }
-  .grid-row.no-freq {
-    grid-template-columns: 46px 1fr 40px;
-  }
+  .grid-row.no-freq { grid-template-columns: 46px 1fr 40px; }
   .grid-row:last-child { border-bottom: none; }
   .grid-head {
     background: #1e293b;
@@ -118,10 +114,7 @@
     font-size: 0.9rem;
     border-right: 1px solid #cbd5e1;
   }
-  .cell-input {
-    border-right: 1px solid #cbd5e1;
-    height: 100%;
-  }
+  .cell-input { border-right: 1px solid #cbd5e1; height: 100%; }
   .cell-input input {
     width: 100%;
     height: 42px;
@@ -195,7 +188,7 @@
   }
   .results-grid {
     display: none;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
     gap: 14px;
   }
   .stat-card {
@@ -229,7 +222,7 @@
   .stat-value { font-size: 1.35rem; font-weight: 700; color: var(--text-dark); margin: 6px 0; }
   .formula-box {
     background: #f1f5f9;
-    padding: 9px 11px;
+    padding: 10px 12px;
     border-radius: 8px;
     font-size: 0.84rem;
     color: #334155;
@@ -237,11 +230,32 @@
   }
   .formula-math {
     font-family: "Times New Roman", serif;
-    font-size: 1rem;
+    font-size: 1.02rem;
     font-weight: 600;
     color: #0f172a;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  /* Định dạng phân số tử trên mẫu */
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .frac-num {
+    border-bottom: 1.5px solid #0f172a;
+    padding: 0 5px 2px 5px;
     display: block;
-    margin-bottom: 2px;
+  }
+  .frac-den {
+    padding: 2px 5px 0 5px;
+    display: block;
   }
   .overline { text-decoration: overline; }
   footer { text-align: center; margin-top: 28px; font-size: 0.85rem; color: var(--text-muted); }
@@ -292,26 +306,19 @@
 </div>
 
 <script>
-(function() {
-  const rowsContainer = document.getElementById('rowsContainer');
-  const toggleFreq = document.getElementById('toggleFreq');
-  const tableHead = document.getElementById('tableHead');
+document.addEventListener("DOMContentLoaded", function() {
+  const rowsContainer = document.getElementById("rowsContainer");
+  const toggleFreq = document.getElementById("toggleFreq");
+  const tableHead = document.getElementById("tableHead");
+  const resultsGrid = document.getElementById("resultsGrid");
 
-  const cardTemplates = [
-    { id: 'n', title: 'Cỡ mẫu', sym: 'n', math: 'n = n₁ + n₂ + ... + nₖ', desc: 'Tổng số các giá trị quan sát được trong mẫu.' },
-    { id: 'mean', title: 'Số trung bình', sym: '<span class="overline">x</span>', math: '<span class="overline">x</span> = (n₁x₁ + n₂x₂ + ... + nₖxₖ) / n', desc: 'Tổng các tích giá trị với tần số chia cho cỡ mẫu n.' },
-    { id: 'mode', title: 'Mốt', sym: 'M₀', math: 'M₀ = giá trị có tần số lớn nhất', desc: 'Giá trị xuất hiện nhiều lần nhất trong mẫu số liệu.' },
-    { id: 'quartiles', title: 'Tứ phân vị & Trung vị', sym: 'Q₁, Q₂, Q₃', math: 'Q₂ = Mₑ (Trung vị của mẫu)', desc: 'Q₁ là trung vị nửa dưới, Q₃ là trung vị nửa trên (bỏ Q₂ nếu n lẻ).' },
-    { id: 'variance', title: 'Phương sai', sym: 's²', math: 's² = [n₁(x₁ - <span class="overline">x</span>)² + ... + nₖ(xₖ - <span class="overline">x</span>)²] / n', desc: 'Trung bình cộng bình phương độ lệch so với số trung bình (chuẩn SGK CTST).' },
-    { id: 'std', title: 'Độ lệch chuẩn', sym: 's', math: 's = √s²', desc: 'Căn bậc hai số học của phương sai.' },
-    { id: 'range', title: 'Khoảng biến thiên', sym: 'R', math: 'R = xₘₐₓ - xₘᵢₙ', desc: 'Hiệu giữa giá trị lớn nhất và giá trị nhỏ nhất.' },
-    { id: 'iqr', title: 'Khoảng tứ phân vị', sym: 'ΔQ', math: 'ΔQ = Q₃ - Q₁', desc: 'Đo độ phân tán của 50% số liệu chính giữa.' },
-    { id: 'outliers', title: 'Giá trị bất thường', sym: 'Outliers', math: 'x < Q₁ - 1,5.ΔQ  hoặc  x > Q₃ + 1,5.ΔQ', desc: 'Các giá trị nằm ngoài đoạn [Q₁ - 1,5.ΔQ ; Q₃ + 1,5.ΔQ].' }
-  ];
+  const fracMean = '<span class="frac"><span class="frac-num">n₁x₁ + n₂x₂ + ... + nₖxₖ</span><span class="frac-den">n</span></span>';
+  const fracVar = '<span class="frac"><span class="frac-num">n₁(x₁ - <span class="overline">x</span>)² + n₂(x₂ - <span class="overline">x</span>)² + ... + nₖ(xₖ - <span class="overline">x</span>)²</span><span class="frac-den">n</span></span>';
 
-  const resultsGrid = document.getElementById('resultsGrid');
-  resultsGrid.innerHTML = cardTemplates.map(c =>
-    '<div class="stat-card"><div><div class="stat-header">' +
-    '<span class="stat-title">' + c.title + '</span>' +
-    '<span class="stat-symbol">' + c.sym + '</span></div>' +
-    '<div class="stat-value" id="val-' + c.id + '">-</div></div>' +
+  const cards = Array.of(
+    { id: "n", title: "Cỡ mẫu", sym: "n", math: "n = n₁ + n₂ + ... + nₖ", desc: "Tổng số các giá trị quan sát được trong mẫu." },
+    { id: "mean", title: "Số trung bình", sym: "<span class='overline'>x</span>", math: "<span class='overline'>x</span> = " + fracMean, desc: "Tổng các tích giá trị với tần số chia cho cỡ mẫu n." },
+    { id: "mode", title: "Mốt", sym: "M₀", math: "M₀ = giá trị có tần số lớn nhất", desc: "Giá trị xuất hiện nhiều lần nhất trong mẫu số liệu." },
+    { id: "quartiles", title: "Tứ phân vị & Trung vị", sym: "Q₁, Q₂, Q₃", math: "Q₂ = Mₑ (Trung vị của mẫu)", desc: "Q₁ là trung vị nửa dưới, Q₃ là trung vị nửa trên (bỏ Q₂ nếu n lẻ)." },
+    { id: "variance", title: "Phương sai", sym: "s²", math: "s² = " + fracVar, desc: "Trung bình cộng bình phương độ lệch so với số trung bình (SGK CTST)." },
+    { id: "std", title: "Độ lệch chuẩn", sym: "s", math: "s = √s²", desc: "Căn bậc hai số học của phương sai." },

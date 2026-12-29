@@ -1,1 +1,626 @@
-0
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thống Kê Mẫu Số Liệu - Toán 10 Chân Trời Sáng Tạo</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-light: #3b82f6;
+    --bg-blue: #eff6ff;
+    --card-bg: #ffffff;
+    --text-dark: #0f172a;
+    --text-muted: #64748b;
+    --border-color: #bfdbfe;
+    --danger: #dc2626;
+    --success: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    background-color: var(--bg-blue);
+    background-image: linear-gradient(to right, rgba(59,130,246,0.08) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(59,130,246,0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--text-dark);
+    padding: 16px 12px;
+    line-height: 1.5;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, var(--primary), #0284c7);
+    color: white;
+    padding: 20px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 8px 20px -4px rgba(29,78,216,0.3);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: "∑  x̄  s²  Q₁  Q₂  Q₃  ΔQ  M₀";
+    position: absolute;
+    bottom: -8px;
+    right: 12px;
+    font-size: 1.8rem;
+    opacity: 0.14;
+    font-weight: bold;
+    letter-spacing: 6px;
+    pointer-events: none;
+  }
+  header h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  header p { font-size: 0.9rem; opacity: 0.92; }
+
+  .input-card {
+    background: var(--card-bg);
+    border: 2px solid var(--primary-light);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 12px rgba(29,78,216,0.08);
+    margin-bottom: 20px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-title { font-weight: 700; color: var(--primary-dark); font-size: 1.05rem; }
+  .freq-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--bg-blue);
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .freq-checkbox { width: 16px; height: 16px; }
+
+  .grid-table {
+    border: 2px solid #94a3b8;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  .grid-row {
+    display: grid;
+    grid-template-columns: 46px 1fr 1fr 40px;
+    border-bottom: 1px solid #cbd5e1;
+    align-items: center;
+  }
+  .grid-row.no-freq { grid-template-columns: 46px 1fr 40px; }
+  .grid-row:last-child { border-bottom: none; }
+  .grid-head {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-align: center;
+    padding: 10px 4px;
+  }
+  .cell-stt {
+    background: #e2e8f0;
+    color: #475569;
+    font-weight: 700;
+    text-align: center;
+    padding: 10px 0;
+    font-size: 0.9rem;
+    border-right: 1px solid #cbd5e1;
+  }
+  .cell-input { border-right: 1px solid #cbd5e1; height: 100%; }
+  .num-input {
+    width: 100%;
+    height: 42px;
+    border: none;
+    background: transparent;
+    padding: 0 10px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    text-align: right;
+    outline: none;
+  }
+  .num-input:focus { background: #dbeafe; }
+  .btn-del {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    height: 42px;
+  }
+  .btn-del:hover { color: var(--danger); }
+
+  .hint { font-size: 0.83rem; color: var(--text-muted); margin-top: 8px; }
+  .btn-group { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn {
+    padding: 11px 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .btn-add { background: #e0f2fe; color: #0369a1; flex: 1; }
+  .btn-sample { background: #dbeafe; color: var(--primary); }
+  .btn-clear { background: #f1f5f9; color: var(--text-muted); }
+  .btn-calc {
+    background: var(--primary);
+    color: white;
+    width: 100%;
+    margin-top: 10px;
+    font-size: 1.05rem;
+    padding: 13px;
+    box-shadow: 0 4px 10px rgba(29,78,216,0.25);
+  }
+
+  .error-msg {
+    color: var(--danger);
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    display: none;
+    font-weight: 600;
+  }
+  .sorted-box {
+    background: #ffffff;
+    border-left: 5px solid var(--primary);
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-size: 0.95rem;
+    display: none;
+    word-break: break-word;
+  }
+  .results-grid {
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+    gap: 14px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(30,58,138,0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    border-bottom: 1px dashed var(--border-color);
+    padding-bottom: 6px;
+  }
+  .stat-title { font-weight: 700; color: var(--primary); font-size: 1rem; }
+  .stat-symbol {
+    background: var(--bg-blue);
+    color: var(--primary);
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-family: "Times New Roman", serif;
+    font-size: 1.15rem;
+  }
+  .stat-value { font-size: 1.35rem; font-weight: 700; color: var(--text-dark); margin: 6px 0; }
+  .formula-box {
+    background: #f1f5f9;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    color: #334155;
+    margin-top: 8px;
+  }
+  .formula-math {
+    font-family: "Times New Roman", serif;
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .frac-num {
+    border-bottom: 1.5px solid #0f172a;
+    padding: 0 5px 2px 5px;
+    display: block;
+  }
+  .frac-den {
+    padding: 2px 5px 0 5px;
+    display: block;
+  }
+  .overline { text-decoration: overline; }
+  footer { text-align: center; margin-top: 28px; font-size: 0.85rem; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>📊 THỐNG KÊ MẪU SỐ LIỆU</h1>
+    <p>Toán 10 — Sách Chân Trời Sáng Tạo (Tập 1)</p>
+  </header>
+
+  <div class="input-card">
+    <div class="card-header">
+      <span class="card-title">📋 Bảng nhập số liệu mẫu</span>
+      <label class="freq-toggle">
+        <input type="checkbox" id="toggleFreq" class="freq-checkbox" checked>
+        <span>Cột tần số (nᵢ)</span>
+      </label>
+    </div>
+
+    <div class="grid-table">
+      <div class="grid-row grid-head" id="tableHead">
+        <div>STT</div>
+        <div>Giá trị (xᵢ)</div>
+        <div class="freq-cell">Tần số (nᵢ)</div>
+        <div></div>
+      </div>
+      <div id="rowsContainer"></div>
+    </div>
+
+    <div class="hint">💡 Nhấn <b>Enter</b> sau khi nhập số để nhảy xuống ô tiếp theo. Nếu bỏ trống cột tần số, máy tự tính là 1.</div>
+
+    <div class="btn-group">
+      <button type="button" class="btn btn-add" id="btnAddRow">➕ Thêm dòng</button>
+      <button type="button" class="btn btn-sample" id="btnSample">📝 Dữ liệu mẫu</button>
+      <button type="button" class="btn btn-clear" id="btnClear">🗑️ Xóa hết</button>
+    </div>
+    <button type="button" class="btn btn-calc" id="btnCalc">🧮 TÍNH KẾT QUẢ</button>
+  </div>
+
+  <div id="errorBox" class="error-msg"></div>
+  <div id="sortedBox" class="sorted-box"></div>
+  <div id="resultsGrid" class="results-grid"></div>
+
+  <footer>Phần mềm hỗ trợ học tập Toán 10 — Chân Trời Sáng Tạo • Chạy Offline 100%</footer>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const rowsContainer = document.getElementById("rowsContainer");
+  const toggleFreq = document.getElementById("toggleFreq");
+  const tableHead = document.getElementById("tableHead");
+  const resultsGrid = document.getElementById("resultsGrid");
+
+  function makeFrac(numText, denText) {
+    const wrap = document.createElement("span");
+    wrap.className = "frac";
+    const top = document.createElement("span");
+    top.className = "frac-num";
+    top.textContent = numText;
+    const bot = document.createElement("span");
+    bot.className = "frac-den";
+    bot.textContent = denText;
+    wrap.appendChild(top);
+    wrap.appendChild(bot);
+    return wrap;
+  }
+
+  function makeOverlineX() {
+    const sp = document.createElement("span");
+    sp.className = "overline";
+    sp.textContent = "x";
+    return sp;
+  }
+
+  const cardDefs = [
+    { id: "n", title: "Cỡ mẫu", sym: "n", desc: "Tổng số các giá trị quan sát được trong mẫu." },
+    { id: "mean", title: "Số trung bình", sym: "x̄", desc: "Tổng các tích giá trị với tần số chia cho cỡ mẫu n." },
+    { id: "mode", title: "Mốt", sym: "M₀", desc: "Giá trị xuất hiện nhiều lần nhất trong mẫu số liệu." },
+    { id: "quartiles", title: "Tứ phân vị & Trung vị", sym: "Q₁, Q₂, Q₃", desc: "Q₁ là trung vị nửa dưới, Q₃ là trung vị nửa trên (bỏ Q₂ nếu n lẻ)." },
+    { id: "variance", title: "Phương sai", sym: "s²", desc: "Trung bình cộng bình phương độ lệch so với số trung bình (SGK CTST)." },
+    { id: "std", title: "Độ lệch chuẩn", sym: "s", desc: "Căn bậc hai số học của phương sai." },
+    { id: "range", title: "Khoảng biến thiên", sym: "R", desc: "Hiệu giữa giá trị lớn nhất và giá trị nhỏ nhất." },
+    { id: "iqr", title: "Khoảng tứ phân vị", sym: "ΔQ", desc: "Đo độ phân tán của 50% số liệu chính giữa." },
+    { id: "outliers", title: "Giá trị bất thường", sym: "Outliers", desc: "Các giá trị nằm ngoài đoạn [Q₁ - 1,5.ΔQ ; Q₃ + 1,5.ΔQ]." }
+  ];
+
+  cardDefs.forEach(function(c) {
+    const card = document.createElement("div");
+    card.className = "stat-card";
+
+    const topDiv = document.createElement("div");
+    const header = document.createElement("div");
+    header.className = "stat-header";
+
+    const titleEl = document.createElement("span");
+    titleEl.className = "stat-title";
+    titleEl.textContent = c.title;
+
+    const symEl = document.createElement("span");
+    symEl.className = "stat-symbol";
+    if (c.id === "mean") symEl.appendChild(makeOverlineX());
+    else symEl.textContent = c.sym;
+
+    header.appendChild(titleEl);
+    header.appendChild(symEl);
+
+    const valEl = document.createElement("div");
+    valEl.className = "stat-value";
+    valEl.id = "val-" + c.id;
+    valEl.textContent = "-";
+
+    topDiv.appendChild(header);
+    topDiv.appendChild(valEl);
+
+    const fBox = document.createElement("div");
+    fBox.className = "formula-box";
+    const fMath = document.createElement("div");
+    fMath.className = "formula-math";
+
+    if (c.id === "n") fMath.textContent = "n = n₁ + n₂ + ... + nₖ";
+    else if (c.id === "mean") {
+      fMath.appendChild(makeOverlineX());
+      fMath.appendChild(document.createTextNode(" = "));
+      fMath.appendChild(makeFrac("n₁x₁ + n₂x₂ + ... + nₖxₖ", "n"));
+    } else if (c.id === "mode") fMath.textContent = "M₀ = giá trị có tần số lớn nhất";
+    else if (c.id === "quartiles") fMath.textContent = "Q₂ = Mₑ (Trung vị của mẫu)";
+    else if (c.id === "variance") {
+      fMath.appendChild(document.createTextNode("s² = "));
+      fMath.appendChild(makeFrac("n₁(x₁ - x̄)² + ... + nₖ(xₖ - x̄)²", "n"));
+    } else if (c.id === "std") fMath.textContent = "s = √s²";
+    else if (c.id === "range") fMath.textContent = "R = xₘₐₓ - xₘᵢₙ";
+    else if (c.id === "iqr") fMath.textContent = "ΔQ = Q₃ - Q₁";
+    else if (c.id === "outliers") fMath.textContent = "x < Q₁ - 1,5.ΔQ  hoặc  x > Q₃ + 1,5.ΔQ";
+
+    const fDesc = document.createElement("div");
+    fDesc.textContent = c.desc;
+
+    fBox.appendChild(fMath);
+    fBox.appendChild(fDesc);
+
+    card.appendChild(topDiv);
+    card.appendChild(fBox);
+    resultsGrid.appendChild(card);
+  });
+
+  function createRow(valX, valF) {
+    const idx = rowsContainer.children.length + 1;
+    const showF = toggleFreq.checked;
+    const row = document.createElement("div");
+    row.className = showF ? "grid-row data-row" : "grid-row data-row no-freq";
+
+    const stt = document.createElement("div");
+    stt.className = "cell-stt";
+    stt.textContent = idx;
+
+    const boxX = document.createElement("div");
+    boxX.className = "cell-input";
+    const inpX = document.createElement("input");
+    inpX.type = "number";
+    inpX.step = "any";
+    inpX.placeholder = "0";
+    inpX.className = "num-input inp-x";
+    if (valX !== undefined) inpX.value = valX;
+    boxX.appendChild(inpX);
+
+    const boxF = document.createElement("div");
+    boxF.className = "cell-input freq-cell";
+    boxF.style.display = showF ? "block" : "none";
+    const inpF = document.createElement("input");
+    inpF.type = "number";
+    inpF.step = "1";
+    inpF.min = "1";
+    inpF.placeholder = "1";
+    inpF.className = "num-input inp-f";
+    if (valF !== undefined) inpF.value = valF;
+    boxF.appendChild(inpF);
+
+    const btnDel = document.createElement("button");
+    btnDel.type = "button";
+    btnDel.className = "btn-del";
+    btnDel.textContent = "✕";
+    btnDel.addEventListener("click", function() {
+      if (rowsContainer.children.length > 1) {
+        row.remove();
+        updateSTT();
+      }
+    });
+
+    inpX.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (toggleFreq.checked) inpF.focus();
+        else jumpNext(row);
+      }
+    });
+
+    inpF.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        jumpNext(row);
+      }
+    });
+
+    row.appendChild(stt);
+    row.appendChild(boxX);
+    row.appendChild(boxF);
+    row.appendChild(btnDel);
+    rowsContainer.appendChild(row);
+    return row;
+  }
+
+  function jumpNext(currentRow) {
+    let next = currentRow.nextElementSibling;
+    if (!next) next = createRow();
+    next.querySelector(".inp-x").focus();
+  }
+
+  function updateSTT() {
+    Array.from(rowsContainer.children).forEach(function(r, i) {
+      r.querySelector(".cell-stt").textContent = i + 1;
+    });
+  }
+
+  toggleFreq.addEventListener("change", function() {
+    const show = toggleFreq.checked;
+    tableHead.className = show ? "grid-row grid-head" : "grid-row grid-head no-freq";
+    document.querySelectorAll(".freq-cell").forEach(function(el) {
+      el.style.display = show ? "block" : "none";
+    });
+    document.querySelectorAll(".data-row").forEach(function(r) {
+      r.className = show ? "grid-row data-row" : "grid-row data-row no-freq";
+    });
+  });
+
+  function fmt(num) {
+    return Number.isInteger(num) ? num : parseFloat(num.toFixed(4));
+  }
+
+  function median(arr) {
+    const m = Math.floor(arr.length / 2);
+    return arr.length % 2 !== 0 ? arr[m] : (arr[m - 1] + arr[m]) / 2;
+  }
+
+  function showError(msg) {
+    const err = document.getElementById("errorBox");
+    err.textContent = "⚠️ " + msg;
+    err.style.display = "block";
+    document.getElementById("sortedBox").style.display = "none";
+    resultsGrid.style.display = "none";
+  }
+
+  function calculate() {
+    document.getElementById("errorBox").style.display = "none";
+    const rows = Array.from(rowsContainer.children);
+    const showF = toggleFreq.checked;
+    const data = [];
+
+    for (let i = 0; i < rows.length; i++) {
+      const xStr = rows[i].querySelector(".inp-x").value.trim();
+      const fStr = rows[i].querySelector(".inp-f").value.trim();
+      if (xStr === "") continue;
+
+      const xVal = Number(xStr);
+      if (isNaN(xVal)) return showError("Dòng " + (i + 1) + ": Giá trị x không hợp lệ.");
+
+      let fVal = 1;
+      if (showF && fStr !== "") {
+        fVal = Number(fStr);
+        if (!Number.isInteger(fVal) || fVal <= 0) {
+          return showError("Dòng " + (i + 1) + ": Tần số phải là số nguyên dương.");
+        }
+      }
+      for (let k = 0; k < fVal; k++) data.push(xVal);
+    }
+
+    if (data.length < 2) return showError("Vui lòng nhập ít nhất 2 số liệu (n ≥ 2)!");
+
+    const n = data.length;
+    const sorted = data.slice().sort(function(a, b) { return a - b; });
+    const sum = sorted.reduce(function(a, b) { return a + b; }, 0);
+    const mean = sum / n;
+
+    const freqMap = {};
+    let maxF = 0;
+    sorted.forEach(function(v) {
+      freqMap[v] = (freqMap[v] || 0) + 1;
+      if (freqMap[v] > maxF) maxF = freqMap[v];
+    });
+    const modes = maxF > 1 ? Object.keys(freqMap).filter(function(k) { return freqMap[k] === maxF; }).map(Number).sort(function(a, b) { return a - b; }) : [];
+
+    const q2 = median(sorted);
+    const mid = Math.floor(n / 2);
+    const lower = sorted.slice(0, mid);
+    const upper = n % 2 !== 0 ? sorted.slice(mid + 1) : sorted.slice(mid);
+    const q1 = median(lower);
+    const q3 = median(upper);
+
+    const variance = sorted.reduce(function(acc, v) { return acc + Math.pow(v - mean, 2); }, 0) / n;
+    const std = Math.sqrt(variance);
+    const minV = sorted[0];
+    const maxV = sorted[n - 1];
+    const range = maxV - minV;
+    const iqr = q3 - q1;
+
+    const lowB = q1 - 1.5 * iqr;
+    const highB = q3 + 1.5 * iqr;
+    const outliers = sorted.filter(function(v) { return v < lowB || v > highB; });
+
+    const sortedBox = document.getElementById("sortedBox");
+    sortedBox.style.display = "block";
+    sortedBox.textContent = "📌 Mẫu đã sắp xếp không giảm (" + n + " số): " + sorted.join(" ; ");
+
+    document.getElementById("val-n").textContent = "n = " + n;
+    const meanEl = document.getElementById("val-mean");
+    meanEl.textContent = "";
+    meanEl.appendChild(makeOverlineX());
+    meanEl.appendChild(document.createTextNode(" = " + fmt(mean)));
+
+    document.getElementById("val-mode").textContent = modes.length ? "M₀ = " + modes.join(" ; ") + " (tần số: " + maxF + ")" : "Không có M₀";
+    document.getElementById("val-quartiles").textContent = "Q₁ = " + fmt(q1) + "  |  Q₂ = " + fmt(q2) + "  |  Q₃ = " + fmt(q3);
+    document.getElementById("val-variance").textContent = "s² ≈ " + fmt(variance);
+    document.getElementById("val-std").textContent = "s ≈ " + fmt(std);
+    document.getElementById("val-range").textContent = "R = " + fmt(range) + " (" + maxV + " - " + minV + ")";
+    document.getElementById("val-iqr").textContent = "ΔQ = " + fmt(iqr);
+
+    const outEl = document.getElementById("val-outliers");
+    if (outliers.length === 0) {
+      outEl.style.color = "#16a34a";
+      outEl.textContent = "Không có giá trị bất thường (Đoạn an toàn: [" + fmt(lowB) + " ; " + fmt(highB) + "])";
+    } else {
+      outEl.style.color = "#dc2626";
+      outEl.textContent = "Phát hiện: " + outliers.join(" ; ") + " (Ngoài đoạn [" + fmt(lowB) + " ; " + fmt(highB) + "])";
+    }
+
+    resultsGrid.style.display = "grid";
+  }
+
+  document.getElementById("btnAddRow").addEventListener("click", function() { createRow(); });
+  document.getElementById("btnCalc").addEventListener("click", calculate);
+
+  document.getElementById("btnSample").addEventListener("click", function() {
+    rowsContainer.innerHTML = "";
+    toggleFreq.checked = true;
+    toggleFreq.dispatchEvent(new Event("change"));
+    createRow(5, 1);
+    createRow(6, 2);
+    createRow(7, 3);
+    createRow(8, 2);
+    createRow(25, 1);
+    calculate();
+  });
+
+  document.getElementById("btnClear").addEventListener("click", function() {
+    rowsContainer.innerHTML = "";
+    for (let i = 0; i < 5; i++) createRow();
+    document.getElementById("errorBox").style.display = "none";
+    document.getElementById("sortedBox").style.display = "none";
+    resultsGrid.style.display = "none";
+  });
+
+  for (let i = 0; i < 5; i++) createRow();
+});
+</script>
+</body>
+</html>
